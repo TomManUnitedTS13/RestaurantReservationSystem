@@ -73,7 +73,7 @@
             <div class="footer-info-section">
                 <div class="footer-info-item">
                     <span class="footer-label">Địa chỉ nhà hàng:</span>
-                    <span class="footer-value">123 Phố ABC, Phường ABC, TP. Hà Nội</span>
+                    <span class="footer-value">123 Phố Nguyễn Quang Trường, Phường Quang Trường, TP. Hà Nội</span>
                 </div>
                 <div class="footer-info-item">
                     <span class="footer-label">SĐT:</span>
@@ -93,47 +93,51 @@
 
     <!-- Customer Navbar Script -->
     <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const userAvatarBtn = document.getElementById('userAvatarBtn');
-                const userMenu = document.getElementById('userMenu');
-                const userDropdown = document.getElementById('userDropdown');
-                let menuTimeout;
+        document.addEventListener('DOMContentLoaded', function () {
+            const userAvatarBtn = document.getElementById('userAvatarBtn');
+            const userMenu = document.getElementById('userMenu');
+            const userDropdown = document.getElementById('userDropdown');
 
-                // Mở/đóng menu khi click vào avatar
-                userAvatarBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    userMenu.classList.toggle('show');
-                });
+            // getElementById có thể trả về null nếu ID không tồn tại trong trang.
+            if (!userAvatarBtn || !userMenu || !userDropdown) {
+                return;
+            }
 
-                // Mở menu khi hover
-                userDropdown.addEventListener('mouseenter', function() {
-                    clearTimeout(menuTimeout);
-                    userMenu.classList.add('show');
-                });
+            // 0 giúp trình kiểm tra suy ra kiểu number.
+            let menuTimeout = 0;
 
-                // Đóng menu khi hover ra
-                userDropdown.addEventListener('mouseleave', function() {
-                    menuTimeout = setTimeout(function() {
-                        userMenu.classList.remove('show');
-                    }, 200);
-                });
+            userAvatarBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                userMenu.classList.toggle('show');
+            });
 
-                // Đóng menu khi click vào item
-                const menuItems = document.querySelectorAll('.user-menu-item');
-                menuItems.forEach(item => {
-                    item.addEventListener('click', function() {
-                        userMenu.classList.remove('show');
-                    });
-                });
+            userDropdown.addEventListener('mouseenter', function () {
+                window.clearTimeout(menuTimeout);
+                userMenu.classList.add('show');
+            });
 
-                // Đóng menu khi click ở ngoài
-                document.addEventListener('click', function(e) {
-                    if (!userDropdown.contains(e.target)) {
-                        userMenu.classList.remove('show');
-                    }
+            userDropdown.addEventListener('mouseleave', function () {
+                menuTimeout = window.setTimeout(function () {
+                    userMenu.classList.remove('show');
+                    menuTimeout = 0;
+                }, 200);
+            });
+
+            document.querySelectorAll('.user-menu-item').forEach(function (item) {
+                item.addEventListener('click', function () {
+                    userMenu.classList.remove('show');
                 });
             });
+
+            document.addEventListener('click', function (e) {
+                const target = e.target;
+
+                if (!(target instanceof Node) || !userDropdown.contains(target)) {
+                    userMenu.classList.remove('show');
+                }
+            });
+        });
     </script>
 
     @await RenderSectionAsync("Styles", required: false)

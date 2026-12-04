@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservationSystem.Models;
+using RestaurantReservationSystem.ViewModels;
 using RestaurantReservationSystem.Views.Login;
 
 namespace RestaurantReservationSystem.Controllers
@@ -27,7 +28,7 @@ namespace RestaurantReservationSystem.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Index(LoginModel model)
+        public async Task<IActionResult> Index(LoginViewModel model)
         {
             if (!ModelState.IsValid)
             {

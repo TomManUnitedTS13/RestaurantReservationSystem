@@ -1,4 +1,4 @@
-﻿@model RestaurantReservationSystem.Views.Register.RegisterModel
+﻿@model RestaurantReservationSystem.ViewModels.RegisterViewModel
 
 @{
     ViewData["Title"] = "Đăng Ký Tài Khoản";
@@ -18,7 +18,8 @@
             <form class="register-form"
                   asp-controller="Register"
                   asp-action="Index"
-                  method="post">
+                  method="post"
+                  enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
 
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -26,7 +27,7 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label asp-for="Name" class="form-label">HỌ VÀ TÊN</label>
-                        <input asp-for="Name" type="tel" class="form-control">
+                        <input asp-for="Name" type="text" class="form-control">
                         <span asp-validation-for="Name" class="text-danger"></span>
                     </div>
 
@@ -35,25 +36,50 @@
                         <input asp-for="Phone" type="tel" class="form-control">
                         <span asp-validation-for="Phone" class="text-danger"></span>
                     </div>
-
+                </div>
+                <div class="form-row">
                     <div class="form-group">
                         <label asp-for="Email" class="form-label">EMAIL</label>
                         <input asp-for="Email" type="email" class="form-control">
                         <span asp-validation-for="Email" class="text-danger"></span>
                     </div>
-                </div>
-
-                <div class="form-row">
+                
                     <div class="form-group">
                         <label asp-for="UserName" class="form-label">TÊN ĐĂNG NHẬP</label>
                         <input asp-for="UserName" class="form-control">
                         <span asp-validation-for="UserName" class="text-danger"></span>
                     </div>
-
+                </div>
+                <div class="form-row">
                     <div class="form-group">
                         <label asp-for="Password" class="form-label">MẬT KHẨU</label>
                         <input asp-for="Password" type="password" class="form-control">
                         <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                    <div class="form-group avatar-group">
+                        <div class="avatar-upload-row">
+                            <label asp-for="ImageFile" class="form-label">
+                                ẢNH ĐẠI DIỆN
+                            </label>
+
+                            <input asp-for="ImageFile"
+                                   id="ImageFile"
+                                   type="file"
+                                   accept=".jpg,.jpeg,.png,.webp"
+                                   class="visually-hidden-file">
+
+                            <label for="ImageFile" class="choose-image-button">
+                                CHỌN ẢNH
+                            </label>
+
+                            <input id="selectedImageName"
+                                   type="text"
+                                   class="form-control selected-image-name"
+                                   placeholder="Chưa chọn ảnh"
+                                   readonly>
+                        </div>
+
+                        <span asp-validation-for="ImageFile" class="text-danger"></span>
                     </div>
                 </div>
 
@@ -66,3 +92,22 @@
         </div>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const fileInput = document.getElementById('ImageFile');
+        const nameBox = document.getElementById('selectedImageName');
+
+        if (!(fileInput instanceof HTMLInputElement) ||
+            !(nameBox instanceof HTMLInputElement)) {
+            return;
+        }
+
+        fileInput.addEventListener('change', function () {
+            const file = fileInput.files && fileInput.files.length > 0
+                ? fileInput.files[0]
+                : null;
+
+            nameBox.value = file ? file.name : '';
+        });
+    });
+</script>

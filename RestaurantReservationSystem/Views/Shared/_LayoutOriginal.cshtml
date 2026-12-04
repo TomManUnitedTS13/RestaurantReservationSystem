@@ -90,47 +90,54 @@
 
     <!-- FoodZero Navbar Script -->
     <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const menuToggle = document.getElementById('menuToggle');
-                const dropdownMenu = document.getElementById('dropdownMenu');
-                const navDropdown = document.getElementById('navDropdown');
-                let dropdownTimeout;
+        document.addEventListener('DOMContentLoaded', function () {
+            const menuToggle = document.getElementById('menuToggle');
+            const dropdownMenu = document.getElementById('dropdownMenu');
+            const navDropdown = document.getElementById('navDropdown');
 
-                // Mở dropdown khi click vào Menu
-                menuToggle.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    dropdownMenu.classList.toggle('show');
-                });
+            if (!menuToggle || !dropdownMenu || !navDropdown) {
+                return;
+            }
 
-                // Mở dropdown khi hover vào nav-dropdown
-                navDropdown.addEventListener('mouseenter', function() {
-                    clearTimeout(dropdownTimeout);
-                    dropdownMenu.classList.add('show');
-                });
+            let dropdownTimeout = 0;
 
-                // Đóng dropdown khi hover ra khỏi nav-dropdown (sau 200ms)
-                navDropdown.addEventListener('mouseleave', function() {
-                    dropdownTimeout = setTimeout(function() {
-                        dropdownMenu.classList.remove('show');
-                    }, 200);
-                });
+            // Mở/đóng dropdown khi click vào Menu
+            menuToggle.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropdownMenu.classList.toggle('show');
+            });
 
-                // Đóng dropdown khi click vào item
-                const dropdownItems = document.querySelectorAll('.dropdown-item');
-                dropdownItems.forEach(item => {
-                    item.addEventListener('click', function(e) {
-                        dropdownMenu.classList.remove('show');
-                    });
-                });
+            // Mở dropdown khi hover vào nav-dropdown
+            navDropdown.addEventListener('mouseenter', function () {
+                window.clearTimeout(dropdownTimeout);
+                dropdownMenu.classList.add('show');
+            });
 
-                // Đóng dropdown khi click ở ngoài
-                document.addEventListener('click', function(e) {
-                    if (!navDropdown.contains(e.target)) {
-                        dropdownMenu.classList.remove('show');
-                    }
+            // Đóng dropdown khi chuột rời khỏi nav-dropdown
+            navDropdown.addEventListener('mouseleave', function () {
+                dropdownTimeout = window.setTimeout(function () {
+                    dropdownMenu.classList.remove('show');
+                    dropdownTimeout = 0;
+                }, 200);
+            });
+
+            // Đóng dropdown khi click vào item
+            document.querySelectorAll('.dropdown-item').forEach(function (item) {
+                item.addEventListener('click', function () {
+                    dropdownMenu.classList.remove('show');
                 });
             });
+
+            // Đóng dropdown khi click bên ngoài
+            document.addEventListener('click', function (e) {
+                const target = e.target;
+
+                if (!(target instanceof Node) || !navDropdown.contains(target)) {
+                    dropdownMenu.classList.remove('show');
+                }
+            });
+        });
     </script>
 
     @await RenderSectionAsync("Styles", required: false)

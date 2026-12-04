@@ -1,10 +1,9 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
-namespace RestaurantReservationSystem.Views.Register
+namespace RestaurantReservationSystem.ViewModels
 {
-    public class RegisterModel : PageModel
+    public class RegisterViewModel
     {
         [Required]
         [StringLength(100)]
@@ -28,8 +27,7 @@ namespace RestaurantReservationSystem.Views.Register
         [MinLength(8)]
         [DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
-        //public void OnGet()
-        //{
-        //}
+
+        public IFormFile? ImageFile { get; set; }
     }
 }

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservationSystem.Models;
-using RestaurantReservationSystem.Views.Register;
+using RestaurantReservationSystem.ViewModels;   
 
 namespace RestaurantReservationSystem.Controllers
 {
@@ -11,11 +11,14 @@ namespace RestaurantReservationSystem.Controllers
     {
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
+        private readonly IWebHostEnvironment _environment;
 
-        public RegisterController(UserManager<User> userManager, SignInManager<User> signInManager)
+        public RegisterController(UserManager<User> userManager,SignInManager<User> signInManager,IWebHostEnvironment 
+            environment)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _environment = environment;
         }
 
         [AllowAnonymous]
@@ -27,7 +30,7 @@ namespace RestaurantReservationSystem.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Index(RegisterModel model)
+        public async Task<IActionResult> Index(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -40,6 +43,44 @@ namespace RestaurantReservationSystem.Controllers
                 ModelState.AddModelError(string.Empty, "Số điện thoại này đã được đăng ký.");
                 return View("~/Views/Register/Register.cshtml", model);
             }
+            var imagePath = "~\\users_photo\\user - default.jpg";
+
+            if (model.ImageFile is { Length: > 0 })
+            {
+                const long maxSize = 2 * 1024 * 1024;
+                var extension = Path.GetExtension(model.ImageFile.FileName)
+                    .ToLowerInvariant();
+
+                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+
+                if (model.ImageFile.Length > maxSize ||
+                    !allowedExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError(
+                        nameof(model.ImageFile),
+                        "Ảnh phải có định dạng JPG, PNG hoặc WEBP và không quá 2 MB.");
+
+                    return View("~/Views/Register/Register.cshtml", model);
+                }
+
+                var folder = Path.Combine(
+                    _environment.WebRootPath,
+                    "uploads",
+                    "avatars");
+
+                Directory.CreateDirectory(folder);
+
+                // Tạo tên mới, không dùng tên do người dùng gửi để lưu trên server.
+                var fileName = $"{Guid.NewGuid():N}{extension}";
+                var fullPath = Path.Combine(folder, fileName);
+
+                await using (var stream = new FileStream(fullPath, FileMode.CreateNew))
+                {
+                    await model.ImageFile.CopyToAsync(stream);
+                }
+
+                imagePath = $"/uploads/avatars/{fileName}";
+            }
             var user = new User
             {
                 UserName = model.UserName.Trim(),
@@ -47,7 +88,7 @@ namespace RestaurantReservationSystem.Controllers
                 PhoneNumber = phone,
                 Name = model.Name.Trim(),
                 CreatedAt = DateTime.UtcNow,
-                Image = "/images/default-avatar.png"
+                Image = imagePath
             };
 
             var createResult = await _userManager.CreateAsync(user, model.Password);
