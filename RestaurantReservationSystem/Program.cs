@@ -1,6 +1,8 @@
-using RestaurantReservationSystem.Models;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using RestaurantReservationSystem.Data;
+using RestaurantReservationSystem.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,8 +22,14 @@ builder.Services.AddDbContext<RestaurantReservationSystemDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("MyDatabase"));
 });
 
+builder.Services
+    .AddIdentity<User, Role>()
+    .AddEntityFrameworkStores<RestaurantReservationSystemDbContext>()
+    .AddDefaultTokenProviders();
+
 var app = builder.Build();
 
+await IdentitySeeder.SeedAsync(app.Services);
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
@@ -41,6 +49,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();

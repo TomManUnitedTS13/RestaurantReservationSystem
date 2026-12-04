@@ -1,14 +1,19 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace RestaurantReservationSystem.Models
 {
-    public class RestaurantReservationSystemDbContext : DbContext
+    public class RestaurantReservationSystemDbContext
+    : IdentityDbContext<User, Role, int>
     {
-        public RestaurantReservationSystemDbContext(DbContextOptions<RestaurantReservationSystemDbContext> options)
+        public RestaurantReservationSystemDbContext(
+            DbContextOptions<RestaurantReservationSystemDbContext> options)
             : base(options)
         {
         }
-        public DbSet<User> Users { get; set; }
+
         public DbSet<Reservation> Reservations { get; set; }
         public DbSet<Voucher> Vouchers { get; set; }
         public DbSet<VoucherUsage> VoucherUsages { get; set; }
@@ -33,15 +38,37 @@ namespace RestaurantReservationSystem.Models
                 entity.Property(x => x.Image).HasMaxLength(500); 
             });
 
-            modelBuilder.Entity<User>(entity => {
-                entity.HasKey(x => x.Id); 
-                entity.Property(x => x.Name).IsRequired().HasMaxLength(100); 
-                entity.Property(x => x.Email).IsRequired().HasMaxLength(255); 
-                entity.Property(x => x.Password).IsRequired(); 
-                entity.Property(x => x.Role).IsRequired().HasMaxLength(50); 
-                entity.Property(x => x.Phone).HasMaxLength(20); 
-                entity.Property(x => x.Image).HasMaxLength(500); 
-                entity.HasIndex(x => x.Email).IsUnique(); 
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.ToTable("Users");
+
+                entity.Property(x => x.Name)
+                    .IsRequired()
+                    .HasMaxLength(100);
+
+                entity.Property(x => x.Email)
+                    .HasColumnName("Email")
+                    .IsRequired()
+                    .HasMaxLength(255);
+
+                entity.Property(x => x.PasswordHash)
+                    .HasColumnName("Password")
+                    .IsRequired();
+
+                entity.Property(x => x.PhoneNumber)
+                    .HasColumnName("Phone")
+                    .IsRequired()
+                    .HasMaxLength(20);
+
+                entity.Property(x => x.CreatedAt)
+                    .HasColumnName("CreatedAt")
+                    .IsRequired();
+
+                entity.Property(x => x.Image)
+                    .IsRequired()
+                    .HasMaxLength(500);
+
+                entity.HasIndex(x => x.Email).IsUnique();
             });
 
             modelBuilder.Entity<Notification>(entity => { 

@@ -1,54 +1,62 @@
-﻿@{
+﻿@model RestaurantReservationSystem.Views.Login.LoginModel
+
+@{
     ViewData["Title"] = "Đăng nhập";
 }
+
 @section Styles {
-    <link rel="stylesheet" href="~/css/Home/LoginPage.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/Home/LoginPage.css"
+          asp-append-version="true" />
 }
+
 <div class="login-section">
     <div class="login-container">
-        <!-- Login Box -->
         <div class="login-box">
             <h1 class="login-title">ĐĂNG NHẬP</h1>
 
-            <form class="login-form" method="post" action="/login">
-                <!-- Phone Number Input -->
+            <form class="login-form"
+                  asp-controller="Login"
+                  asp-action="Index"
+                  method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
                 <div class="form-group">
-                    <label for="phone" class="form-label">Số điện thoại</label>
-                    <input type="tel"
-                           id="phone"
-                           name="phone"
+                    <label asp-for="Phone" class="form-label">SỐ ĐIỆN THOẠI</label>
+                    <input asp-for="Phone"
+                           type="tel"
                            class="form-control"
-                           placeholder="Nhập số điện thoại của bạn"
-                           required>
+                           placeholder="Nhập số điện thoại của bạn">
+                    <span asp-validation-for="Phone" class="text-danger"></span>
                 </div>
 
-                <!-- Password Input -->
                 <div class="form-group">
-                    <label for="password" class="form-label">Mật khẩu</label>
-                    <input type="password"
-                           id="password"
-                           name="password"
+                    <label asp-for="Password" class="form-label">MẬT KHẨU</label>
+                    <input asp-for="Password"
+                           type="password"
                            class="form-control"
-                           placeholder="Nhập mật khẩu của bạn"
-                           required>
+                           placeholder="Nhập mật khẩu của bạn">
+                    <span asp-validation-for="Password" class="text-danger"></span>
                 </div>
 
-                <!-- Remember Me & Forgot Password -->
                 <div class="form-options">
                     <div class="remember-me">
-                        <input type="checkbox" id="remember" name="remember" value="true">
-                        <label for="remember">Ghi nhớ đăng nhập</label>
+                        <input asp-for="RememberMe">
+                        <label asp-for="RememberMe">GHI NHỚ ĐĂNG NHẬP</label>
                     </div>
-                    <a href="/Forgot-Password" class="forgot-password">Quên mật khẩu?</a>
+
+                    <a href="/Forgot-Password" class="forgot-password">
+                        QUÊN MẬT KHẨU?
+                    </a>
                 </div>
 
-                <!-- Login Button -->
                 <button type="submit" class="login-button">ĐĂNG NHẬP</button>
             </form>
 
-            <!-- Sign Up Link -->
             <div class="signup-link">
-                <p>Chưa có tài khoản? <a href="#signup">Đăng ký ngay</a></p>
+                <p>Chưa có tài khoản? <a href="/Register">Đăng ký ngay</a></p>
             </div>
         </div>
     </div>
