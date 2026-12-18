@@ -34,6 +34,14 @@ namespace RestaurantReservationSystem.Controllers
         {
             if (!ModelState.IsValid)
             {
+                ViewData["ErrorMessage"] = string.Join(
+                "\n",
+                ModelState.Values
+                    .SelectMany(value => value.Errors)
+                    .Select(error => error.ErrorMessage)
+                    .Where(message => !string.IsNullOrWhiteSpace(message))
+                    .Distinct());
+
                 return View("~/Views/Register/Register.cshtml", model);
             }
             var phone = model.Phone.Trim();

@@ -19,7 +19,8 @@
                   asp-controller="Register"
                   asp-action="Index"
                   method="post"
-                  enctype="multipart/form-data">
+                  enctype="multipart/form-data"
+                  novalidate>
                 @Html.AntiForgeryToken()
 
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -27,34 +28,29 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label asp-for="Name" class="form-label">HỌ VÀ TÊN</label>
-                        <input asp-for="Name" type="text" class="form-control">
-                        <span asp-validation-for="Name" class="text-danger"></span>
+                        <input asp-for="Name" type="text" class="form-control" required>
                     </div>
 
                     <div class="form-group">
                         <label asp-for="Phone" class="form-label">SỐ ĐIỆN THOẠI</label>
-                        <input asp-for="Phone" type="tel" class="form-control">
-                        <span asp-validation-for="Phone" class="text-danger"></span>
+                        <input asp-for="Phone" type="tel" class="form-control" required>
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label asp-for="Email" class="form-label">EMAIL</label>
-                        <input asp-for="Email" type="email" class="form-control">
-                        <span asp-validation-for="Email" class="text-danger"></span>
+                        <input asp-for="Email" type="email" class="form-control" required>
                     </div>
                 
                     <div class="form-group">
                         <label asp-for="UserName" class="form-label">TÊN ĐĂNG NHẬP</label>
-                        <input asp-for="UserName" class="form-control">
-                        <span asp-validation-for="UserName" class="text-danger"></span>
+                        <input asp-for="UserName" class="form-control" required>
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label asp-for="Password" class="form-label">MẬT KHẨU</label>
-                        <input asp-for="Password" type="password" class="form-control">
-                        <span asp-validation-for="Password" class="text-danger"></span>
+                        <input asp-for="Password" type="password" class="form-control" required>
                     </div>
                     <div class="form-group avatar-group">
                         <div class="avatar-upload-row">
@@ -66,7 +62,7 @@
                                    id="ImageFile"
                                    type="file"
                                    accept=".jpg,.jpeg,.png,.webp"
-                                   class="visually-hidden-file">
+                                   class="visually-hidden-file" required>
 
                             <label for="ImageFile" class="choose-image-button">
                                 CHỌN ẢNH
@@ -78,8 +74,6 @@
                                    placeholder="Chưa chọn ảnh"
                                    readonly>
                         </div>
-
-                        <span asp-validation-for="ImageFile" class="text-danger"></span>
                     </div>
                 </div>
 
@@ -108,6 +102,106 @@
                 : null;
 
             nameBox.value = file ? file.name : '';
+        });
+    });
+</script>
+
+
+@{
+    var errorMessage = ViewData["ErrorMessage"] as string;
+}
+
+<div id="errorModal"
+     class="error-modal @(string.IsNullOrWhiteSpace(errorMessage) ? "" : "show")"
+     role="alertdialog"
+     aria-modal="true"
+     aria-labelledby="errorModalTitle"
+     aria-hidden="@(string.IsNullOrWhiteSpace(errorMessage) ? "true" : "false")">
+
+    <div class="error-modal-box">
+        <h2 id="errorModalTitle">Đã có lỗi xảy ra</h2>
+        <p id="errorModalMessage">@errorMessage</p>
+        <button type="button" id="closeErrorModal">OK</button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('.login-form');
+        const modal = document.getElementById('errorModal');
+        const message = document.getElementById('errorModalMessage');
+        const closeButton = document.getElementById('closeErrorModal');
+
+        if (!(form instanceof HTMLFormElement) ||
+            !modal ||
+            !message ||
+            !closeButton) {
+            return;
+        }
+
+        function showError(text) {
+            message.textContent = text;
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+            closeButton.focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        form.addEventListener('submit', function (event) {
+            const phone = form.querySelector('[name="Phone"]');
+            const password = form.querySelector('[name="Password"]');
+            const name = form.querySelector('[name="Name"]');
+            const email = form.querySelector('[name="Email"]');
+            const username = form.querySelector('[name="UserName"]');   
+            const imageFile = form.querySelector('[name="ImageFile"]');
+            const errors = [];
+
+            if (phone instanceof HTMLInputElement && !phone.value.trim()) {
+                errors.push('Vui lòng nhập số điện thoại.');
+            }
+
+            if (password instanceof HTMLInputElement && !password.value.trim()) {
+                errors.push('Vui lòng nhập mật khẩu.');
+            }
+
+            if (name instanceof HTMLInputElement && !name.value.trim()) {
+                errors.push('Vui lòng nhập tên.');
+            }
+
+            if (email instanceof HTMLInputElement && !email.value.trim()) {
+                errors.push('Vui lòng nhập email.');
+            }
+
+            if (username instanceof HTMLInputElement && !username.value.trim()) {
+                errors.push('Vui lòng nhập tên đăng nhập.');
+            }
+
+            if (imageFile instanceof HTMLInputElement && !imageFile.files[0]) {
+                errors.push('Vui lòng chọn ảnh đại diện.');
+            }
+
+            if (errors.length > 0) {
+                event.preventDefault();
+                showError(errors.join('\n'));
+            }
+        });
+
+        closeButton.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
         });
     });
 </script>

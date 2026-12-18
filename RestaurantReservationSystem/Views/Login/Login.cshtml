@@ -18,18 +18,17 @@
             <form class="login-form"
                   asp-controller="Login"
                   asp-action="Index"
-                  method="post">
+                  method="post"
+                  novalidate>
                 @Html.AntiForgeryToken()
-
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
                 <div class="form-group">
                     <label asp-for="Phone" class="form-label">SỐ ĐIỆN THOẠI</label>
                     <input asp-for="Phone"
                            type="tel"
                            class="form-control"
-                           placeholder="Nhập số điện thoại của bạn">
-                    <span asp-validation-for="Phone" class="text-danger"></span>
+                           placeholder="Nhập số điện thoại của bạn"
+                           required>
                 </div>
 
                 <div class="form-group">
@@ -37,8 +36,8 @@
                     <input asp-for="Password"
                            type="password"
                            class="form-control"
-                           placeholder="Nhập mật khẩu của bạn">
-                    <span asp-validation-for="Password" class="text-danger"></span>
+                           placeholder="Nhập mật khẩu của bạn"
+                           required>
                 </div>
 
                 <div class="form-options">
@@ -61,3 +60,82 @@
         </div>
     </div>
 </div>
+
+@{
+    var errorMessage = ViewData["ErrorMessage"] as string;
+}
+
+<div id="errorModal"
+     class="error-modal @(string.IsNullOrWhiteSpace(errorMessage) ? "" : "show")"
+     role="alertdialog"
+     aria-modal="true"
+     aria-labelledby="errorModalTitle"
+     aria-hidden="@(string.IsNullOrWhiteSpace(errorMessage) ? "true" : "false")">
+
+    <div class="error-modal-box">
+        <h2 id="errorModalTitle">Đã có lỗi xảy ra</h2>
+        <p id="errorModalMessage">@errorMessage</p>
+        <button type="button" id="closeErrorModal">OK</button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('.login-form');
+        const modal = document.getElementById('errorModal');
+        const message = document.getElementById('errorModalMessage');
+        const closeButton = document.getElementById('closeErrorModal');
+
+        if (!(form instanceof HTMLFormElement) ||
+            !modal ||
+            !message ||
+            !closeButton) {
+            return;
+        }
+
+        function showError(text) {
+            message.textContent = text;
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+            closeButton.focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        form.addEventListener('submit', function (event) {
+            const phone = form.querySelector('[name="Phone"]');
+            const password = form.querySelector('[name="Password"]');
+            const errors = [];
+
+            if (phone instanceof HTMLInputElement && !phone.value.trim()) {
+                errors.push('Vui lòng nhập số điện thoại.');
+            }
+
+            if (password instanceof HTMLInputElement && !password.value.trim()) {
+                errors.push('Vui lòng nhập mật khẩu.');
+            }
+
+            if (errors.length > 0) {
+                event.preventDefault();
+                showError(errors.join('\n'));
+            }
+        });
+
+        closeButton.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    });
+</script>

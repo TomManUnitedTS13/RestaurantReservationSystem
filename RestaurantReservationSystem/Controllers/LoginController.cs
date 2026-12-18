@@ -32,6 +32,14 @@ namespace RestaurantReservationSystem.Controllers
         {
             if (!ModelState.IsValid)
             {
+                ViewData["ErrorMessage"] = string.Join(
+                "\n",
+                ModelState.Values
+                    .SelectMany(value => value.Errors)
+                    .Select(error => error.ErrorMessage)
+                    .Where(message => !string.IsNullOrWhiteSpace(message))
+                    .Distinct());
+
                 return View("~/Views/Login/Login.cshtml", model);
             }
 
@@ -41,7 +49,7 @@ namespace RestaurantReservationSystem.Controllers
 
             if (user == null)
             {
-                ModelState.AddModelError(string.Empty, "Số điện thoại hoặc mật khẩu không đúng.");
+                ViewData["ErrorMessage"] = "Số điện thoại hoặc mật khẩu không đúng.";
                 return View("~/Views/Login/Login.cshtml", model);
             }
 
@@ -57,11 +65,11 @@ namespace RestaurantReservationSystem.Controllers
             }
             else if (result.IsLockedOut)
             {
-                ModelState.AddModelError(string.Empty, "Tài khoản của bạn tạm thời bị khóa. Vui lòng thử lại sau.");
+                ViewData["ErrorMessage"] = "Tài khoản của bạn tạm thời bị khóa. Vui lòng thử lại sau.";
             }
             else
             {
-                ModelState.AddModelError(string.Empty, "Số điện thoại hoặc mật khẩu không đúng.");
+                ViewData["ErrorMessage"] = "Số điện thoại hoặc mật khẩu không đúng.";
             }
 
             return View("~/Views/Login/Login.cshtml", model);
