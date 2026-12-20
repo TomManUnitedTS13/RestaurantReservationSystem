@@ -87,47 +87,58 @@
         const closeButton = document.getElementById('closeErrorModal');
 
         if (!(form instanceof HTMLFormElement) ||
-            !modal ||
-            !message ||
-            !closeButton) {
+            !(modal instanceof HTMLElement) ||
+            !(message instanceof HTMLElement) ||
+            !(closeButton instanceof HTMLButtonElement)) {
             return;
         }
 
-        function showError(text) {
-            message.textContent = text;
-            modal.classList.add('show');
-            modal.setAttribute('aria-hidden', 'false');
-            closeButton.focus();
+        const modalElement = modal;
+        const messageElement = message;
+        const closeButtonElement = closeButton;
+
+        function showError(text = '') {
+            messageElement.textContent = text;
+            modalElement.classList.add('show');
+            modalElement.setAttribute('aria-hidden', 'false');
+            closeButtonElement.focus();
         }
 
         function closeModal() {
-            modal.classList.remove('show');
-            modal.setAttribute('aria-hidden', 'true');
+            modalElement.classList.remove('show');
+            modalElement.setAttribute('aria-hidden', 'true');
         }
 
         form.addEventListener('submit', function (event) {
             const phone = form.querySelector('[name="Phone"]');
             const password = form.querySelector('[name="Password"]');
-            const errors = [];
+            const missingFields = [];
 
             if (phone instanceof HTMLInputElement && !phone.value.trim()) {
-                errors.push('Vui lòng nhập số điện thoại.');
+                missingFields.push('số điện thoại');
             }
 
             if (password instanceof HTMLInputElement && !password.value.trim()) {
-                errors.push('Vui lòng nhập mật khẩu.');
+                missingFields.push('mật khẩu');
             }
 
-            if (errors.length > 0) {
+            if (missingFields.length > 0) {
                 event.preventDefault();
-                showError(errors.join('\n'));
+
+                let missingText = missingFields[0];
+
+                if (missingFields.length === 2) {
+                    missingText = missingFields.join(' và ');
+                }
+
+                showError('Vui lòng nhập ' + missingText);
             }
         });
 
-        closeButton.addEventListener('click', closeModal);
+        closeButtonElement.addEventListener('click', closeModal);
 
-        modal.addEventListener('click', function (event) {
-            if (event.target === modal) {
+        modalElement.addEventListener('click', function (event) {
+            if (event.target === modalElement) {
                 closeModal();
             }
         });

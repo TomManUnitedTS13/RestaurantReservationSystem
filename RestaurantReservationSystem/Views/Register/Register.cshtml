@@ -127,28 +127,32 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const form = document.querySelector('.login-form');
+        const form = document.querySelector('.register-form');
         const modal = document.getElementById('errorModal');
         const message = document.getElementById('errorModalMessage');
         const closeButton = document.getElementById('closeErrorModal');
 
         if (!(form instanceof HTMLFormElement) ||
-            !modal ||
-            !message ||
-            !closeButton) {
+            !(modal instanceof HTMLElement) ||
+            !(message instanceof HTMLElement) ||
+            !(closeButton instanceof HTMLButtonElement)) {
             return;
         }
 
-        function showError(text) {
-            message.textContent = text;
-            modal.classList.add('show');
-            modal.setAttribute('aria-hidden', 'false');
-            closeButton.focus();
+        const modalElement = modal;
+        const messageElement = message;
+        const closeButtonElement = closeButton;
+
+        function showError(text = '') {
+            messageElement.textContent = text;
+            modalElement.classList.add('show');
+            modalElement.setAttribute('aria-hidden', 'false');
+            closeButtonElement.focus();
         }
 
         function closeModal() {
-            modal.classList.remove('show');
-            modal.setAttribute('aria-hidden', 'true');
+            modalElement.classList.remove('show');
+            modalElement.setAttribute('aria-hidden', 'true');
         }
 
         form.addEventListener('submit', function (event) {
@@ -156,44 +160,60 @@
             const password = form.querySelector('[name="Password"]');
             const name = form.querySelector('[name="Name"]');
             const email = form.querySelector('[name="Email"]');
-            const username = form.querySelector('[name="UserName"]');   
+            const username = form.querySelector('[name="UserName"]');
             const imageFile = form.querySelector('[name="ImageFile"]');
-            const errors = [];
+            const missingFields = [];
 
             if (phone instanceof HTMLInputElement && !phone.value.trim()) {
-                errors.push('Vui lòng nhập số điện thoại.');
+                missingFields.push('số điện thoại');
             }
 
             if (password instanceof HTMLInputElement && !password.value.trim()) {
-                errors.push('Vui lòng nhập mật khẩu.');
+                missingFields.push('mật khẩu');
             }
 
             if (name instanceof HTMLInputElement && !name.value.trim()) {
-                errors.push('Vui lòng nhập tên.');
+                missingFields.push('tên');
             }
 
             if (email instanceof HTMLInputElement && !email.value.trim()) {
-                errors.push('Vui lòng nhập email.');
+                missingFields.push('email');
             }
 
             if (username instanceof HTMLInputElement && !username.value.trim()) {
-                errors.push('Vui lòng nhập tên đăng nhập.');
+                missingFields.push('tên đăng nhập');
             }
 
-            if (imageFile instanceof HTMLInputElement && !imageFile.files[0]) {
-                errors.push('Vui lòng chọn ảnh đại diện.');
-            }
+            const isImageMissing = imageFile instanceof HTMLInputElement &&
+                (!imageFile.files || imageFile.files.length === 0);
 
-            if (errors.length > 0) {
+            if (missingFields.length > 0 || isImageMissing) {
                 event.preventDefault();
-                showError(errors.join('\n'));
+
+                let missingText = '';
+
+                if (missingFields.length === 1) {
+                    missingText = 'Vui lòng nhập ' + missingFields[0];
+                } else if (missingFields.length > 1) {
+                    missingText = 'Vui lòng nhập ' +
+                        missingFields.slice(0, -1).join(', ') +
+                        ' và ' + missingFields[missingFields.length - 1];
+                }
+
+                if (isImageMissing) {
+                    missingText += missingText
+                        ? ' và chọn ảnh đại diện'
+                        : 'Vui lòng chọn ảnh đại diện';
+                }
+
+                showError(missingText);
             }
         });
 
-        closeButton.addEventListener('click', closeModal);
+        closeButtonElement.addEventListener('click', closeModal);
 
-        modal.addEventListener('click', function (event) {
-            if (event.target === modal) {
+        modalElement.addEventListener('click', function (event) {
+            if (event.target === modalElement) {
                 closeModal();
             }
         });

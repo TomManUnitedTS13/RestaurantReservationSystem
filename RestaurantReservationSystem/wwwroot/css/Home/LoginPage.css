@@ -32,6 +32,14 @@
     letter-spacing: 1.5px;
 }
 
+/* ============ FORGOT PASSWORD ============ */
+.forgot-password-description {
+    margin: 0 0 24px;
+    color: #404924;
+    font-size: 14px;
+    text-align: center;
+}
+
 /* ============ FORM STYLING ============ */
 .login-form .form-control {
     width: 100%;

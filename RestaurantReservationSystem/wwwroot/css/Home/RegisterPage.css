@@ -277,3 +277,48 @@
 .selected-image-name {
     min-width: 0;
 }
+
+.error-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.65);
+}
+
+    .error-modal.show {
+        display: flex;
+    }
+
+.error-modal-box {
+    width: min(100%, 360px);
+    padding: 26px 24px 20px;
+    border-radius: 10px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+    .error-modal-box h2 {
+        margin: 0 0 12px;
+        font-size: 22px;
+    }
+
+    .error-modal-box p {
+        margin: 0 0 22px;
+        color: #666;
+        white-space: pre-line;
+    }
+
+    .error-modal-box button {
+        min-width: 100px;
+        padding: 10px 22px;
+        border: 0;
+        border-radius: 6px;
+        color: #fff;
+        background: #3f4926;
+        cursor: pointer;
+    }

@@ -26,6 +26,122 @@ namespace RestaurantReservationSystem.Controllers
             return View("~/Views/Login/Login.cshtml");
         }
 
+        [AllowAnonymous]
+        [HttpGet]
+        [Route("Forgot-Password")]
+        public IActionResult ForgotPassword()
+        {
+            return View("~/Views/Login/ForgotPassword.cshtml");
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("Forgot-Password")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(string phone)
+        {
+            if (string.IsNullOrWhiteSpace(phone))
+            {
+                ViewData["ErrorMessage"] = "Vui lòng nhập số điện thoại";
+                return View("~/Views/Login/ForgotPassword.cshtml");
+            }
+
+            var user = await _userManager.Users.SingleOrDefaultAsync(
+                u => u.PhoneNumber == phone.Trim());
+
+            if (user == null)
+            {
+                ViewData["ErrorMessage"] = "Không tìm thấy tài khoản sử dụng số điện thoại này.";
+                return View("~/Views/Login/ForgotPassword.cshtml");
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            return RedirectToAction(nameof(ResetPassword), new
+            {
+                userId = user.Id,
+                token
+            });
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        [Route("Reset-Password")]
+        public async Task<IActionResult> ResetPassword(int userId, string token)
+        {
+            if (userId <= 0 || string.IsNullOrWhiteSpace(token))
+            {
+                ViewData["ErrorMessage"] = "Liên kết đặt lại mật khẩu không hợp lệ.";
+                return View("~/Views/Login/ResetPassword.cshtml");
+            }
+
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+
+            if (user == null)
+            {
+                ViewData["ErrorMessage"] = "Liên kết đặt lại mật khẩu không hợp lệ.";
+                return View("~/Views/Login/ResetPassword.cshtml");
+            }
+
+            ViewData["UserId"] = userId;
+            ViewData["Token"] = token;
+            return View("~/Views/Login/ResetPassword.cshtml");
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("Reset-Password")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(
+            int userId,
+            string token,
+            string password,
+            string confirmPassword)
+        {
+            if (userId <= 0 || string.IsNullOrWhiteSpace(token))
+            {
+                ViewData["ErrorMessage"] = "Liên kết đặt lại mật khẩu không hợp lệ.";
+                return View("~/Views/Login/ResetPassword.cshtml");
+            }
+
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                ViewData["ErrorMessage"] = "Vui lòng nhập mật khẩu mới.";
+                ViewData["UserId"] = userId;
+                ViewData["Token"] = token;
+                return View("~/Views/Login/ResetPassword.cshtml");
+            }
+
+            if (password != confirmPassword)
+            {
+                ViewData["ErrorMessage"] = "Mật khẩu xác nhận không khớp.";
+                ViewData["UserId"] = userId;
+                ViewData["Token"] = token;
+                return View("~/Views/Login/ResetPassword.cshtml");
+            }
+
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+
+            if (user == null)
+            {
+                ViewData["ErrorMessage"] = "Liên kết đặt lại mật khẩu không hợp lệ.";
+                return View("~/Views/Login/ResetPassword.cshtml");
+            }
+
+            var result = await _userManager.ResetPasswordAsync(user, token, password);
+
+            if (result.Succeeded)
+            {
+                ViewData["SuccessMessage"] = "Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.";
+                return View("~/Views/Login/ResetPassword.cshtml");
+            }
+
+            ViewData["ErrorMessage"] = string.Join("\n", result.Errors.Select(error => error.Description));
+            ViewData["UserId"] = userId;
+            ViewData["Token"] = token;
+            return View("~/Views/Login/ResetPassword.cshtml");
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(LoginViewModel model)
