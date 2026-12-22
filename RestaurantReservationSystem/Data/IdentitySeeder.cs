@@ -42,7 +42,7 @@ namespace RestaurantReservationSystem.Data
                     PhoneNumber = phone,
                     Name = name,
                     CreatedAt = DateTime.UtcNow,
-                    Image = "https://example.com/default-profile-image.png"
+                    Image = "/images/default-avatar.svg"
                 };
                 var createResult = await userManager.CreateAsync(admin, password);
                 EnsureSucceeded(createResult);

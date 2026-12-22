@@ -2,11 +2,11 @@
 
 namespace RestaurantReservationSystem.Controllers
 {
-    public class CustomerHomeController : Controller
+    public class StaffController : Controller
     {
         public IActionResult Index()
         {
-            return new ViewResult { ViewName = "~/Views/Customer/Home.cshtml" };
+            return View();
         }
     }
 }

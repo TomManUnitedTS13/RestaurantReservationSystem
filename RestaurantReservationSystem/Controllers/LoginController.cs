@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Cryptography;
+using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservationSystem.Models;
 using RestaurantReservationSystem.ViewModels;
-using RestaurantReservationSystem.Views.Login;
 
 namespace RestaurantReservationSystem.Controllers
 {
@@ -53,6 +54,21 @@ namespace RestaurantReservationSystem.Controllers
             {
                 ViewData["ErrorMessage"] = "Không tìm thấy tài khoản sử dụng số điện thoại này.";
                 return View("~/Views/Login/ForgotPassword.cshtml");
+            }
+
+            if (string.IsNullOrWhiteSpace(user.SecurityStamp))
+            {
+                user.SecurityStamp = Guid.NewGuid().ToString();
+                user.ConcurrencyStamp ??= Guid.NewGuid().ToString();
+
+                var updateResult = await _userManager.UpdateAsync(user);
+                if (!updateResult.Succeeded)
+                {
+                    ViewData["ErrorMessage"] = string.Join(
+                        "\n",
+                        updateResult.Errors.Select(error => error.Description));
+                    return View("~/Views/Login/ForgotPassword.cshtml");
+                }
             }
 
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
@@ -169,15 +185,69 @@ namespace RestaurantReservationSystem.Controllers
                 return View("~/Views/Login/Login.cshtml", model);
             }
 
-            var result = await _signInManager.PasswordSignInAsync(
-                            user,
-                            model.Password,
-                            model.RememberMe,
-                            lockoutOnFailure: true);
+            Microsoft.AspNetCore.Identity.SignInResult result;
+
+            try
+            {
+                result = await _signInManager.PasswordSignInAsync(
+                    user,
+                    model.Password,
+                    model.RememberMe,
+                    lockoutOnFailure: true);
+            }
+            catch (FormatException)
+            {
+                if (!IsLegacyPasswordMatch(user.PasswordHash, model.Password))
+                {
+                    var failedLegacyAttempt = await _userManager.AccessFailedAsync(user);
+                    ViewData["ErrorMessage"] = failedLegacyAttempt.Succeeded &&
+                        await _userManager.IsLockedOutAsync(user)
+                        ? "Tài khoản của bạn tạm thời bị khóa. Vui lòng thử lại sau."
+                        : "Số điện thoại hoặc mật khẩu không đúng.";
+
+                    return View("~/Views/Login/Login.cshtml", model);
+                }
+
+                user.SecurityStamp ??= Guid.NewGuid().ToString();
+                user.ConcurrencyStamp ??= Guid.NewGuid().ToString();
+                user.PasswordHash = _userManager.PasswordHasher.HashPassword(user, model.Password);
+
+                var updateResult = await _userManager.UpdateAsync(user);
+
+                if (!updateResult.Succeeded)
+                {
+                    ViewData["ErrorMessage"] = "Không thể cập nhật thông tin mật khẩu. Vui lòng thử lại sau.";
+                    return View("~/Views/Login/Login.cshtml", model);
+                }
+
+                result = await _signInManager.PasswordSignInAsync(
+                    user,
+                    model.Password,
+                    model.RememberMe,
+                    lockoutOnFailure: true);
+            }
 
             if (result.Succeeded)
             {
-                return RedirectToAction("Index", "Home");
+                var roles = await _userManager.GetRolesAsync(user);
+
+                if (roles.Contains("Customer"))
+                {
+                    return RedirectToAction("Index", "Customer");
+                }
+
+                if (roles.Contains("Admin"))
+                {
+                    return RedirectToAction("Index", "Admin");
+                }
+
+                if (roles.Contains("Staff"))
+                {
+                    return RedirectToAction("Index", "Staff");
+                }
+
+                await _signInManager.SignOutAsync();
+                ViewData["ErrorMessage"] = "Tài khoản chưa được gán vai trò hợp lệ.";
             }
             else if (result.IsLockedOut)
             {
@@ -189,6 +259,19 @@ namespace RestaurantReservationSystem.Controllers
             }
 
             return View("~/Views/Login/Login.cshtml", model);
+        }
+
+        private static bool IsLegacyPasswordMatch(string? storedValue, string password)
+        {
+            if (string.IsNullOrEmpty(storedValue))
+            {
+                return false;
+            }
+
+            var storedBytes = Encoding.UTF8.GetBytes(storedValue);
+            var suppliedBytes = Encoding.UTF8.GetBytes(password);
+
+            return CryptographicOperations.FixedTimeEquals(storedBytes, suppliedBytes);
         }
     }
 }

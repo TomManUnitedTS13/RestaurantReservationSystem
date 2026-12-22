@@ -48,10 +48,10 @@ namespace RestaurantReservationSystem.Controllers
             var phoneExists = await _userManager.Users.AnyAsync(u => u.PhoneNumber == phone);
             if (phoneExists)
             {
-                ModelState.AddModelError(string.Empty, "Số điện thoại này đã được đăng ký.");
+                ViewData["ErrorMessage"] = "Số điện thoại này đã được đăng ký.";
                 return View("~/Views/Register/Register.cshtml", model);
             }
-            var imagePath = "~\\users_photo\\user - default.jpg";
+            var imagePath = "/images/default-avatar.svg";
 
             if (model.ImageFile is { Length: > 0 })
             {
@@ -64,9 +64,8 @@ namespace RestaurantReservationSystem.Controllers
                 if (model.ImageFile.Length > maxSize ||
                     !allowedExtensions.Contains(extension))
                 {
-                    ModelState.AddModelError(
-                        nameof(model.ImageFile),
-                        "Ảnh phải có định dạng JPG, PNG hoặc WEBP và không quá 2 MB.");
+                    ViewData["ErrorMessage"] =
+                        "Ảnh phải có định dạng JPG, PNG hoặc WEBP và không quá 2 MB.";
 
                     return View("~/Views/Register/Register.cshtml", model);
                 }
@@ -105,7 +104,7 @@ namespace RestaurantReservationSystem.Controllers
             {
                 foreach (var error in createResult.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    ViewData["ErrorMessage"] += error.Description + "<br/>";
                 }
                 return View("~/Views/Register/Register.cshtml", model);
             }
@@ -119,7 +118,7 @@ namespace RestaurantReservationSystem.Controllers
 
                 foreach (var error in roleResult.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    ViewData["ErrorMessage"] += error.Description + "<br/>";
                 }
 
                 return View("~/Views/Register/Register.cshtml", model);

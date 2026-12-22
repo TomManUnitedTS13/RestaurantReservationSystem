@@ -1,5 +1,20 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@inject Microsoft.AspNetCore.Identity.UserManager<RestaurantReservationSystem.Models.User> UserManager
+@{
+    var currentCustomer = await UserManager.GetUserAsync(User);
+    var avatarUrl = currentCustomer?.Image?.Replace('\\', '/');
+    var fallbackAvatarUrl = Url.Content("~/images/default-avatar.svg");
+
+    if (string.IsNullOrWhiteSpace(avatarUrl))
+    {
+        avatarUrl = fallbackAvatarUrl;
+    }
+    else if (avatarUrl.StartsWith("~/", StringComparison.Ordinal))
+    {
+        avatarUrl = Url.Content(avatarUrl);
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,8 +49,11 @@
 
                     <!-- User Dropdown -->
                     <div class="user-dropdown" id="userDropdown">
-                        <button class="user-avatar-btn" id="userAvatarBtn">
-                            <img src="https://via.placeholder.com/40" alt="User Avatar" class="user-avatar">
+                        <button class="user-avatar-btn" id="userAvatarBtn" type="button" aria-label="Mở menu tài khoản" aria-expanded="false">
+                            <img src="@avatarUrl"
+                                 data-fallback-src="@fallbackAvatarUrl"
+                                 alt="Ảnh đại diện"
+                                 class="user-avatar">
                         </button>
                         <div class="user-menu" id="userMenu">
                             <a href="#profile" class="user-menu-item">Thông tin cá nhân</a>
@@ -97,6 +115,7 @@
             const userAvatarBtn = document.getElementById('userAvatarBtn');
             const userMenu = document.getElementById('userMenu');
             const userDropdown = document.getElementById('userDropdown');
+            const userAvatar = userDropdown?.querySelector('.user-avatar');
 
             // getElementById có thể trả về null nếu ID không tồn tại trong trang.
             if (!userAvatarBtn || !userMenu || !userDropdown) {
@@ -106,20 +125,32 @@
             // 0 giúp trình kiểm tra suy ra kiểu number.
             let menuTimeout = 0;
 
+            if (userAvatar instanceof HTMLImageElement) {
+                userAvatar.addEventListener('error', function () {
+                    const fallbackSrc = userAvatar.dataset.fallbackSrc;
+                    if (fallbackSrc && userAvatar.src !== new URL(fallbackSrc, document.baseURI).href) {
+                        userAvatar.src = fallbackSrc;
+                    }
+                });
+            }
+
             userAvatarBtn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
-                userMenu.classList.toggle('show');
+                const isOpen = userMenu.classList.toggle('show');
+                userAvatarBtn.setAttribute('aria-expanded', String(isOpen));
             });
 
             userDropdown.addEventListener('mouseenter', function () {
                 window.clearTimeout(menuTimeout);
                 userMenu.classList.add('show');
+                userAvatarBtn.setAttribute('aria-expanded', 'true');
             });
 
             userDropdown.addEventListener('mouseleave', function () {
                 menuTimeout = window.setTimeout(function () {
                     userMenu.classList.remove('show');
+                    userAvatarBtn.setAttribute('aria-expanded', 'false');
                     menuTimeout = 0;
                 }, 200);
             });
@@ -135,11 +166,10 @@
 
                 if (!(target instanceof Node) || !userDropdown.contains(target)) {
                     userMenu.classList.remove('show');
+                    userAvatarBtn.setAttribute('aria-expanded', 'false');
                 }
             });
         });
     </script>
-
-    @await RenderSectionAsync("Styles", required: false)
 </body>
 </html>
