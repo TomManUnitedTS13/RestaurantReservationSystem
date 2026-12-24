@@ -4,20 +4,17 @@
     {
         private int id;
         private string name;
+        private string description;
         private string category;
-        private string available;
-        private int price;
-        private string details;
+        private bool isAvailable;
         private string image;
         public int Id { get => id; set => id = value; }
         public string Name { get => name; set => name = value; }
+        public string Description { get => description; set => description = value; }
         public string Category { get => category; set => category = value; }
-        public string Available { get => available; set => available = value; }
-        public int Price { get => price; set => price = value; }
-        public string Details { get => details; set => details = value; }
+        public bool IsAvailable { get => isAvailable; set => isAvailable = value; }
         public string Image { get => image; set => image = value; }
 
         public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
-        public ICollection<VoucherMenu> VoucherMenus { get; set; } = new List<VoucherMenu>();   
     }
 }

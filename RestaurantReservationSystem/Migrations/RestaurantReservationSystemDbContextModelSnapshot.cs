@@ -17,40 +17,10 @@ namespace RestaurantReservationSystem.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("NormalizedName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("NormalizedName")
-                        .IsUnique()
-                        .HasDatabaseName("RoleNameIndex")
-                        .HasFilter("[NormalizedName] IS NOT NULL");
-
-                    b.ToTable("AspNetRoles", (string)null);
-                });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
@@ -155,6 +125,32 @@ namespace RestaurantReservationSystem.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("RestaurantReservationSystem.Models.DiningTable", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("Tables", (string)null);
+                });
+
             modelBuilder.Entity("RestaurantReservationSystem.Models.MenuItem", b =>
                 {
                     b.Property<int>("Id")
@@ -163,17 +159,12 @@ namespace RestaurantReservationSystem.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Available")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("Details")
+                    b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -183,17 +174,47 @@ namespace RestaurantReservationSystem.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int>("Price")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.ToTable("MenuItems");
+                });
+
+            modelBuilder.Entity("RestaurantReservationSystem.Models.MenuItemVariant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MenuItemId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("VariantName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MenuItemId");
+
+                    b.ToTable("MenuItemVariants");
                 });
 
             modelBuilder.Entity("RestaurantReservationSystem.Models.Notification", b =>
@@ -203,6 +224,9 @@ namespace RestaurantReservationSystem.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
@@ -240,6 +264,12 @@ namespace RestaurantReservationSystem.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
                     b.Property<int>("ReservationId")
                         .HasColumnType("int");
 
@@ -259,6 +289,8 @@ namespace RestaurantReservationSystem.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CustomerId");
+
                     b.HasIndex("ReservationId");
 
                     b.HasIndex("StaffId");
@@ -276,21 +308,30 @@ namespace RestaurantReservationSystem.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("MenuItemId")
+                    b.Property<int?>("MenuItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MenuItemVariantId")
                         .HasColumnType("int");
 
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Price")
+                    b.Property<int>("Quantity")
                         .HasColumnType("int");
 
-                    b.Property<int>("Quantity")
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UnitPrice")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("MenuItemId");
+
+                    b.HasIndex("MenuItemVariantId");
 
                     b.HasIndex("OrderId");
 
@@ -308,6 +349,9 @@ namespace RestaurantReservationSystem.Migrations
                     b.Property<int>("Amount")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Method")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -315,6 +359,11 @@ namespace RestaurantReservationSystem.Migrations
 
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ProviderReference")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -336,61 +385,92 @@ namespace RestaurantReservationSystem.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
 
-                    b.Property<int>("NumOfGuest")
+                    b.Property<DateTime>("EndAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("NumOfGuests")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("StartAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("TableId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("Time")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("VoucherId")
+                    b.Property<int?>("VoucherId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
 
-                    b.HasIndex("TableId");
-
                     b.HasIndex("VoucherId");
 
                     b.ToTable("Reservations");
                 });
 
-            modelBuilder.Entity("RestaurantReservationSystem.Models.Table", b =>
+            modelBuilder.Entity("RestaurantReservationSystem.Models.Reservation_Table", b =>
                 {
-                    b.Property<int>("ID")
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DiningTableId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("AssignedByStaffId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ReservationId", "DiningTableId");
+
+                    b.HasIndex("DiningTableId");
+
+                    b.ToTable("ReservationTables");
+                });
+
+            modelBuilder.Entity("RestaurantReservationSystem.Models.Role", b =>
+                {
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Capacity")
-                        .HasColumnType("int");
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Number")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
-                    b.HasKey("ID");
+                    b.HasKey("Id");
 
-                    b.ToTable("Tables");
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
+
+                    b.ToTable("AspNetRoles", (string)null);
                 });
 
             modelBuilder.Entity("RestaurantReservationSystem.Models.User", b =>
@@ -425,6 +505,9 @@ namespace RestaurantReservationSystem.Migrations
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -506,11 +589,17 @@ namespace RestaurantReservationSystem.Migrations
                     b.Property<int>("DiscountValue")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("ExpiryDate")
+                    b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
 
                     b.Property<int>("MinOrderAmount")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("StartAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("UsageLimit")
                         .HasColumnType("int");
@@ -523,7 +612,7 @@ namespace RestaurantReservationSystem.Migrations
                     b.ToTable("Vouchers");
                 });
 
-            modelBuilder.Entity("RestaurantReservationSystem.Models.VoucherMenu", b =>
+            modelBuilder.Entity("RestaurantReservationSystem.Models.Voucher_Redemption", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -531,32 +620,19 @@ namespace RestaurantReservationSystem.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("MenuItemId")
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("OrderId")
                         .HasColumnType("int");
 
-                    b.Property<int>("VoucherId")
-                        .HasColumnType("int");
+                    b.Property<DateTime>("RedeemedAt")
+                        .HasColumnType("datetime2");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("MenuItemId");
-
-                    b.HasIndex("VoucherId", "MenuItemId")
-                        .IsUnique();
-
-                    b.ToTable("VoucherMenus");
-                });
-
-            modelBuilder.Entity("RestaurantReservationSystem.Models.VoucherUsage", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ReservationId")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -566,18 +642,18 @@ namespace RestaurantReservationSystem.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ReservationId");
+                    b.HasIndex("OrderId");
 
                     b.HasIndex("UserId");
 
                     b.HasIndex("VoucherId");
 
-                    b.ToTable("VoucherUsages");
+                    b.ToTable("VoucherRedemptions");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    b.HasOne("RestaurantReservationSystem.Models.Role", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -604,7 +680,7 @@ namespace RestaurantReservationSystem.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    b.HasOne("RestaurantReservationSystem.Models.Role", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -626,6 +702,17 @@ namespace RestaurantReservationSystem.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RestaurantReservationSystem.Models.MenuItemVariant", b =>
+                {
+                    b.HasOne("RestaurantReservationSystem.Models.MenuItem", "MenuItem")
+                        .WithMany()
+                        .HasForeignKey("MenuItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MenuItem");
+                });
+
             modelBuilder.Entity("RestaurantReservationSystem.Models.Notification", b =>
                 {
                     b.HasOne("RestaurantReservationSystem.Models.User", "User")
@@ -639,6 +726,12 @@ namespace RestaurantReservationSystem.Migrations
 
             modelBuilder.Entity("RestaurantReservationSystem.Models.Order", b =>
                 {
+                    b.HasOne("RestaurantReservationSystem.Models.User", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("RestaurantReservationSystem.Models.Reservation", "Reservation")
                         .WithMany()
                         .HasForeignKey("ReservationId")
@@ -651,23 +744,26 @@ namespace RestaurantReservationSystem.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RestaurantReservationSystem.Models.Voucher", "Voucher")
+                    b.HasOne("RestaurantReservationSystem.Models.Voucher", null)
                         .WithMany("Orders")
-                        .HasForeignKey("VoucherId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .HasForeignKey("VoucherId");
+
+                    b.Navigation("Customer");
 
                     b.Navigation("Reservation");
 
                     b.Navigation("Staff");
-
-                    b.Navigation("Voucher");
                 });
 
             modelBuilder.Entity("RestaurantReservationSystem.Models.OrderItem", b =>
                 {
-                    b.HasOne("RestaurantReservationSystem.Models.MenuItem", "MenuItem")
+                    b.HasOne("RestaurantReservationSystem.Models.MenuItem", null)
                         .WithMany("OrderItems")
-                        .HasForeignKey("MenuItemId")
+                        .HasForeignKey("MenuItemId");
+
+                    b.HasOne("RestaurantReservationSystem.Models.MenuItemVariant", "MenuItemVariant")
+                        .WithMany()
+                        .HasForeignKey("MenuItemVariantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -677,7 +773,7 @@ namespace RestaurantReservationSystem.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("MenuItem");
+                    b.Navigation("MenuItemVariant");
 
                     b.Navigation("Order");
                 });
@@ -701,65 +797,53 @@ namespace RestaurantReservationSystem.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RestaurantReservationSystem.Models.Table", "Table")
+                    b.HasOne("RestaurantReservationSystem.Models.Voucher", null)
                         .WithMany("Reservations")
-                        .HasForeignKey("TableId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("RestaurantReservationSystem.Models.Voucher", "Voucher")
-                        .WithMany("Reservations")
-                        .HasForeignKey("VoucherId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Table");
+                        .HasForeignKey("VoucherId");
 
                     b.Navigation("User");
-
-                    b.Navigation("Voucher");
                 });
 
-            modelBuilder.Entity("RestaurantReservationSystem.Models.VoucherMenu", b =>
+            modelBuilder.Entity("RestaurantReservationSystem.Models.Reservation_Table", b =>
                 {
-                    b.HasOne("RestaurantReservationSystem.Models.MenuItem", "MenuItem")
-                        .WithMany("VoucherMenus")
-                        .HasForeignKey("MenuItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                    b.HasOne("RestaurantReservationSystem.Models.DiningTable", "DiningTable")
+                        .WithMany()
+                        .HasForeignKey("DiningTableId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("RestaurantReservationSystem.Models.Voucher", "Voucher")
-                        .WithMany("VoucherMenus")
-                        .HasForeignKey("VoucherId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("MenuItem");
-
-                    b.Navigation("Voucher");
-                });
-
-            modelBuilder.Entity("RestaurantReservationSystem.Models.VoucherUsage", b =>
-                {
                     b.HasOne("RestaurantReservationSystem.Models.Reservation", "Reservation")
-                        .WithMany("VoucherUsages")
+                        .WithMany()
                         .HasForeignKey("ReservationId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DiningTable");
+
+                    b.Navigation("Reservation");
+                });
+
+            modelBuilder.Entity("RestaurantReservationSystem.Models.Voucher_Redemption", b =>
+                {
+                    b.HasOne("RestaurantReservationSystem.Models.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("RestaurantReservationSystem.Models.User", "User")
-                        .WithMany("VoucherUsages")
+                        .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("RestaurantReservationSystem.Models.Voucher", "Voucher")
-                        .WithMany("VoucherUsages")
+                        .WithMany()
                         .HasForeignKey("VoucherId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Reservation");
+                    b.Navigation("Order");
 
                     b.Navigation("User");
 
@@ -769,8 +853,6 @@ namespace RestaurantReservationSystem.Migrations
             modelBuilder.Entity("RestaurantReservationSystem.Models.MenuItem", b =>
                 {
                     b.Navigation("OrderItems");
-
-                    b.Navigation("VoucherMenus");
                 });
 
             modelBuilder.Entity("RestaurantReservationSystem.Models.Order", b =>
@@ -780,16 +862,6 @@ namespace RestaurantReservationSystem.Migrations
                     b.Navigation("Payments");
                 });
 
-            modelBuilder.Entity("RestaurantReservationSystem.Models.Reservation", b =>
-                {
-                    b.Navigation("VoucherUsages");
-                });
-
-            modelBuilder.Entity("RestaurantReservationSystem.Models.Table", b =>
-                {
-                    b.Navigation("Reservations");
-                });
-
             modelBuilder.Entity("RestaurantReservationSystem.Models.User", b =>
                 {
                     b.Navigation("Notifications");
@@ -797,8 +869,6 @@ namespace RestaurantReservationSystem.Migrations
                     b.Navigation("Orders");
 
                     b.Navigation("Reservations");
-
-                    b.Navigation("VoucherUsages");
                 });
 
             modelBuilder.Entity("RestaurantReservationSystem.Models.Voucher", b =>
@@ -806,10 +876,6 @@ namespace RestaurantReservationSystem.Migrations
                     b.Navigation("Orders");
 
                     b.Navigation("Reservations");
-
-                    b.Navigation("VoucherMenus");
-
-                    b.Navigation("VoucherUsages");
                 });
 #pragma warning restore 612, 618
         }

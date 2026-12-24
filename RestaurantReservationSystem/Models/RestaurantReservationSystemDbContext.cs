@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace RestaurantReservationSystem.Models
 {
@@ -16,26 +15,38 @@ namespace RestaurantReservationSystem.Models
 
         public DbSet<Reservation> Reservations { get; set; }
         public DbSet<Voucher> Vouchers { get; set; }
-        public DbSet<VoucherUsage> VoucherUsages { get; set; }
-        public DbSet<VoucherMenu> VoucherMenus { get; set; }
         public DbSet<MenuItem> MenuItems { get; set; }
+        public DbSet<MenuItemVariant> MenuItemVariants { get; set; }
         public DbSet<Notification> Notifications { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
-        public DbSet<Table> Tables { get; set; }
+        public DbSet<DiningTable> Tables { get; set; }
         public DbSet<Payment> Payments { get; set; }
+        public DbSet<Reservation_Table> ReservationTables { get; set; }
+        public DbSet<Voucher_Redemption> VoucherRedemptions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<MenuItem>(entity => {
-                entity.HasKey(x => x.Id); 
-                entity.Property(x => x.Name).IsRequired().HasMaxLength(200); 
-                entity.Property(x => x.Category).HasMaxLength(100); 
-                entity.Property(x => x.Available).HasMaxLength(50); 
-                entity.Property(x => x.Details).HasMaxLength(1000); 
-                entity.Property(x => x.Image).HasMaxLength(500); 
+            modelBuilder.Entity<MenuItem>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.Name).IsRequired().HasMaxLength(200);
+                entity.Property(x => x.Description).HasMaxLength(1000);
+                entity.Property(x => x.Category).HasMaxLength(100);
+                entity.Property(x => x.Image).HasMaxLength(500);
+            });
+
+            modelBuilder.Entity<MenuItemVariant>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.VariantName).IsRequired().HasMaxLength(200);
+                entity.Property(x => x.Price).HasPrecision(18, 2);
+                entity.HasOne(x => x.MenuItem)
+                    .WithMany()
+                    .HasForeignKey(x => x.MenuItemId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<User>(entity =>
@@ -88,14 +99,13 @@ namespace RestaurantReservationSystem.Models
                 .WithMany() 
                 .HasForeignKey(x => x.ReservationId) 
                 .OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(x => x.Staff) 
-                .WithMany(x => x.Orders) 
-                .HasForeignKey(x => x.StaffId) 
+                entity.HasOne(x => x.Staff)
+                .WithMany(x => x.Orders)
+                .HasForeignKey(x => x.StaffId)
                 .OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(x => x.Voucher) 
-                .WithMany(x => x.Orders) 
-                .HasForeignKey(x => x.VoucherId) 
-                .IsRequired(false) 
+                entity.HasOne(x => x.Customer)
+                .WithMany()
+                .HasForeignKey(x => x.CustomerId)
                 .OnDelete(DeleteBehavior.Restrict); });
             
             modelBuilder.Entity<OrderItem>(entity => { 
@@ -104,9 +114,9 @@ namespace RestaurantReservationSystem.Models
                 .WithMany(x => x.OrderItems)
                 .HasForeignKey(x => x.OrderId)
                 .OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(x => x.MenuItem)
-                .WithMany(x => x.OrderItems)
-                .HasForeignKey(x => x.MenuItemId)
+                entity.HasOne(x => x.MenuItemVariant)
+                .WithMany()
+                .HasForeignKey(x => x.MenuItemVariantId)
                 .OnDelete(DeleteBehavior.Restrict);
             });
 
@@ -117,7 +127,8 @@ namespace RestaurantReservationSystem.Models
                 .HasMaxLength(50); 
                 entity.Property(x => x.Status)
                 .IsRequired()
-                .HasMaxLength(50); 
+                .HasMaxLength(50);
+                entity.Property(x => x.ProviderReference).HasMaxLength(500);
                 entity.HasOne(x => x.Order)
                 .WithMany(x => x.Payments)
                 .HasForeignKey(x => x.OrderId)
@@ -125,21 +136,15 @@ namespace RestaurantReservationSystem.Models
 
             modelBuilder.Entity<Reservation>(entity => {
                 entity.HasKey(x => x.Id); 
-                entity.Property(x => x.Status).IsRequired().HasMaxLength(50);  
-                entity.HasOne(x => x.User) 
-                .WithMany(x => x.Reservations) 
-                .HasForeignKey(x => x.CustomerId) 
-                .OnDelete(DeleteBehavior.Restrict); 
-                entity.HasOne(x => x.Table) 
-                .WithMany(x => x.Reservations) 
-                .HasForeignKey(x => x.TableId) 
-                .OnDelete(DeleteBehavior.Restrict); 
-                entity.HasOne(x => x.Voucher) 
-                .WithMany(x => x.Reservations) 
-                .HasForeignKey(x => x.VoucherId) 
+                entity.Property(x => x.Status).IsRequired().HasMaxLength(50);
+                entity.Property(x => x.Note).HasMaxLength(1000);
+                entity.HasOne(x => x.User)
+                .WithMany(x => x.Reservations)
+                .HasForeignKey(x => x.CustomerId)
                 .OnDelete(DeleteBehavior.Restrict); });
 
-            modelBuilder.Entity<Table>(entity => { 
+            modelBuilder.Entity<DiningTable>(entity => {
+                entity.ToTable("Tables");
                 entity.HasKey(x => x.ID); 
                 entity.Property(x => x.Number)
                 .IsRequired()
@@ -159,37 +164,31 @@ namespace RestaurantReservationSystem.Models
                 entity.HasIndex(x => x.Code)
                 .IsUnique(); 
             });
-
-            modelBuilder.Entity<VoucherMenu>(entity =>
+            modelBuilder.Entity<Reservation_Table>(entity =>
             {
-                entity.HasKey(x => x.Id);
-                entity.HasOne(x => x.Voucher)
-                .WithMany(x => x.VoucherMenus)
-                .HasForeignKey(x => x.VoucherId)
-                .OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(x => x.MenuItem)
-                .WithMany(x => x.VoucherMenus)
-                .HasForeignKey(x => x.MenuItemId)
-                .OnDelete(DeleteBehavior.Restrict);
-                entity.HasIndex(x => new
-                { x.VoucherId, x.MenuItemId })
-                .IsUnique();
+                entity.HasKey(x => new { x.ReservationId, x.DiningTableId });
+                entity.HasOne(x => x.Reservation)
+                    .WithMany()
+                    .HasForeignKey(x => x.ReservationId);
+                entity.HasOne(x => x.DiningTable)
+                    .WithMany()
+                    .HasForeignKey(x => x.DiningTableId);
             });
 
-            modelBuilder.Entity<VoucherUsage>(entity => { 
-                entity.HasKey(x => x.Id); 
+            modelBuilder.Entity<Voucher_Redemption>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.DiscountAmount).HasPrecision(18, 2);
                 entity.HasOne(x => x.Voucher)
-                .WithMany(x => x.VoucherUsages)
-                .HasForeignKey(x => x.VoucherId)
-                .OnDelete(DeleteBehavior.Restrict); 
+                    .WithMany()
+                    .HasForeignKey(x => x.VoucherId);
+                entity.HasOne(x => x.Order)
+                    .WithMany()
+                    .HasForeignKey(x => x.OrderId);
                 entity.HasOne(x => x.User)
-                .WithMany(x => x.VoucherUsages)
-                .HasForeignKey(x => x.UserId)
-                .OnDelete(DeleteBehavior.Restrict); 
-                entity.HasOne(x => x.Reservation)
-                .WithMany(x => x.VoucherUsages)
-                .HasForeignKey(x => x.ReservationId)
-                .OnDelete(DeleteBehavior.Restrict); });
+                    .WithMany()
+                    .HasForeignKey(x => x.UserId);
+            });
         }
     }
 }
