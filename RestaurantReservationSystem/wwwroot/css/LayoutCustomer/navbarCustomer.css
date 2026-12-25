@@ -118,6 +118,10 @@
         pointer-events: auto;
     }
 
+.logout-form {
+    margin: 0;
+}
+
 .user-menu-item {
     display: block;
     width: 100%;

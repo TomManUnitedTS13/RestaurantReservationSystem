@@ -56,11 +56,14 @@
                                  class="user-avatar">
                         </button>
                         <div class="user-menu" id="userMenu">
-                            <a href="#profile" class="user-menu-item">Thông tin cá nhân</a>
+                            <a href="/User/MyProfile" class="user-menu-item">Thông tin cá nhân</a>
                             <a href="#booking-history" class="user-menu-item">Lịch sử đặt bàn</a>
                             <a href="#notifications" class="user-menu-item">Danh sách thông báo</a>
                             <a href="#delete-account" class="user-menu-item delete-item">Xóa tài khoản</a>
-                            <a href="#logout" class="user-menu-item logout-item">Đăng xuất</a>
+                            <form asp-controller="Login" asp-action="Logout" method="post" class="logout-form">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="user-menu-item logout-item">Đăng xuất</button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -108,6 +111,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/password-visibility.js" asp-append-version="true"></script>
 
     <!-- Customer Navbar Script -->
     <script>

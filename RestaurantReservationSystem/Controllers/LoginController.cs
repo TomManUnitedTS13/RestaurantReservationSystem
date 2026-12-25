@@ -22,29 +22,30 @@ namespace RestaurantReservationSystem.Controllers
 
         [AllowAnonymous]
         [HttpGet]
+        [Route("Auth/Login")]
         public IActionResult Index()            
         {
-            return View("~/Views/Login/Login.cshtml");
+            return View("~/Views/Authentication/Login/Login.cshtml");
         }
 
         [AllowAnonymous]
         [HttpGet]
-        [Route("Forgot-Password")]
+        [Route("Auth/Forgot-Password")]
         public IActionResult ForgotPassword()
         {
-            return View("~/Views/Login/ForgotPassword.cshtml");
+            return View("~/Views/Authentication/Login/ForgotPassword.cshtml");
         }
 
         [AllowAnonymous]
         [HttpPost]
-        [Route("Forgot-Password")]
+        [Route("Auth/Forgot-Password")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ForgotPassword(string phone)
         {
             if (string.IsNullOrWhiteSpace(phone))
             {
                 ViewData["ErrorMessage"] = "Vui lòng nhập số điện thoại";
-                return View("~/Views/Login/ForgotPassword.cshtml");
+                return View("~/Views/Authentication/Login/ForgotPassword.cshtml");
             }
 
             var user = await _userManager.Users.SingleOrDefaultAsync(
@@ -53,7 +54,7 @@ namespace RestaurantReservationSystem.Controllers
             if (user == null)
             {
                 ViewData["ErrorMessage"] = "Không tìm thấy tài khoản sử dụng số điện thoại này.";
-                return View("~/Views/Login/ForgotPassword.cshtml");
+                return View("~/Views/Authentication/Login/ForgotPassword.cshtml");
             }
 
             if (string.IsNullOrWhiteSpace(user.SecurityStamp))
@@ -67,7 +68,7 @@ namespace RestaurantReservationSystem.Controllers
                     ViewData["ErrorMessage"] = string.Join(
                         "\n",
                         updateResult.Errors.Select(error => error.Description));
-                    return View("~/Views/Login/ForgotPassword.cshtml");
+                    return View("~/Views/Authentication/Login/ForgotPassword.cshtml");
                 }
             }
 
@@ -82,13 +83,13 @@ namespace RestaurantReservationSystem.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        [Route("Reset-Password")]
+        [Route("Auth/Reset-Password")]
         public async Task<IActionResult> ResetPassword(int userId, string token)
         {
             if (userId <= 0 || string.IsNullOrWhiteSpace(token))
             {
                 ViewData["ErrorMessage"] = "Liên kết đặt lại mật khẩu không hợp lệ.";
-                return View("~/Views/Login/ResetPassword.cshtml");
+                return View("~/Views/Authentication/Login/ResetPassword.cshtml");
             }
 
             var user = await _userManager.FindByIdAsync(userId.ToString());
@@ -96,17 +97,17 @@ namespace RestaurantReservationSystem.Controllers
             if (user == null)
             {
                 ViewData["ErrorMessage"] = "Liên kết đặt lại mật khẩu không hợp lệ.";
-                return View("~/Views/Login/ResetPassword.cshtml");
+                return View("~/Views/Authentication/Login/ResetPassword.cshtml");
             }
 
             ViewData["UserId"] = userId;
             ViewData["Token"] = token;
-            return View("~/Views/Login/ResetPassword.cshtml");
+            return View("~/Views/Authentication/Login/ResetPassword.cshtml");
         }
 
         [AllowAnonymous]
         [HttpPost]
-        [Route("Reset-Password")]
+        [Route("Auth/Reset-Password")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResetPassword(
             int userId,
@@ -117,7 +118,7 @@ namespace RestaurantReservationSystem.Controllers
             if (userId <= 0 || string.IsNullOrWhiteSpace(token))
             {
                 ViewData["ErrorMessage"] = "Liên kết đặt lại mật khẩu không hợp lệ.";
-                return View("~/Views/Login/ResetPassword.cshtml");
+                return View("~/Views/Authentication/Login/ResetPassword.cshtml");
             }
 
             if (string.IsNullOrWhiteSpace(password))
@@ -125,7 +126,7 @@ namespace RestaurantReservationSystem.Controllers
                 ViewData["ErrorMessage"] = "Vui lòng nhập mật khẩu mới.";
                 ViewData["UserId"] = userId;
                 ViewData["Token"] = token;
-                return View("~/Views/Login/ResetPassword.cshtml");
+                return View("~/Views/Authentication/Login/ResetPassword.cshtml");
             }
 
             if (password != confirmPassword)
@@ -133,7 +134,7 @@ namespace RestaurantReservationSystem.Controllers
                 ViewData["ErrorMessage"] = "Mật khẩu xác nhận không khớp.";
                 ViewData["UserId"] = userId;
                 ViewData["Token"] = token;
-                return View("~/Views/Login/ResetPassword.cshtml");
+                return View("~/Views/Authentication/Login/ResetPassword.cshtml");
             }
 
             var user = await _userManager.FindByIdAsync(userId.ToString());
@@ -141,7 +142,7 @@ namespace RestaurantReservationSystem.Controllers
             if (user == null)
             {
                 ViewData["ErrorMessage"] = "Liên kết đặt lại mật khẩu không hợp lệ.";
-                return View("~/Views/Login/ResetPassword.cshtml");
+                return View("~/Views/Authentication/Login/ResetPassword.cshtml");
             }
 
             var result = await _userManager.ResetPasswordAsync(user, token, password);
@@ -149,17 +150,18 @@ namespace RestaurantReservationSystem.Controllers
             if (result.Succeeded)
             {
                 ViewData["SuccessMessage"] = "Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.";
-                return View("~/Views/Login/ResetPassword.cshtml");
+                return View("~/Views/Authentication/Login/ResetPassword.cshtml");
             }
 
             ViewData["ErrorMessage"] = string.Join("\n", result.Errors.Select(error => error.Description));
             ViewData["UserId"] = userId;
             ViewData["Token"] = token;
-            return View("~/Views/Login/ResetPassword.cshtml");
+            return View("~/Views/Authentication/Login/ResetPassword.cshtml");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Route("Auth/Login")]
         public async Task<IActionResult> Index(LoginViewModel model)
         {
             if (!ModelState.IsValid)
@@ -172,7 +174,7 @@ namespace RestaurantReservationSystem.Controllers
                     .Where(message => !string.IsNullOrWhiteSpace(message))
                     .Distinct());
 
-                return View("~/Views/Login/Login.cshtml", model);
+                return View("~/Views/Authentication/Login/Login.cshtml", model);
             }
 
             var phone = model.Phone.Trim();
@@ -182,7 +184,7 @@ namespace RestaurantReservationSystem.Controllers
             if (user == null)
             {
                 ViewData["ErrorMessage"] = "Số điện thoại hoặc mật khẩu không đúng.";
-                return View("~/Views/Login/Login.cshtml", model);
+                return View("~/Views/Authentication/Login/Login.cshtml", model);
             }
 
             Microsoft.AspNetCore.Identity.SignInResult result;
@@ -205,7 +207,7 @@ namespace RestaurantReservationSystem.Controllers
                         ? "Tài khoản của bạn tạm thời bị khóa. Vui lòng thử lại sau."
                         : "Số điện thoại hoặc mật khẩu không đúng.";
 
-                    return View("~/Views/Login/Login.cshtml", model);
+                    return View("~/Views/Authentication/Login/Login.cshtml", model);
                 }
 
                 user.SecurityStamp ??= Guid.NewGuid().ToString();
@@ -217,7 +219,7 @@ namespace RestaurantReservationSystem.Controllers
                 if (!updateResult.Succeeded)
                 {
                     ViewData["ErrorMessage"] = "Không thể cập nhật thông tin mật khẩu. Vui lòng thử lại sau.";
-                    return View("~/Views/Login/Login.cshtml", model);
+                    return View("~/Views/Authentication/Login/Login.cshtml", model);
                 }
 
                 result = await _signInManager.PasswordSignInAsync(
@@ -258,7 +260,16 @@ namespace RestaurantReservationSystem.Controllers
                 ViewData["ErrorMessage"] = "Số điện thoại hoặc mật khẩu không đúng.";
             }
 
-            return View("~/Views/Login/Login.cshtml", model);
+            return View("~/Views/Authentication/Login/Login.cshtml", model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Route("Auth/Logout")]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction(nameof(Index));
         }
 
         private static bool IsLegacyPasswordMatch(string? storedValue, string password)

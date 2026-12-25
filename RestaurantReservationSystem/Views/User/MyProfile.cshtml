@@ -1,0 +1,137 @@
+﻿@model RestaurantReservationSystem.ViewModels.MyProfileViewModel
+@inject Microsoft.AspNetCore.Identity.UserManager<RestaurantReservationSystem.Models.User> UserManager
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    var currentUser = await UserManager.GetUserAsync(User);
+    var profileImage = currentUser?.Image?.Replace('\\', '/');
+    var fallbackImage = Url.Content("~/images/default-avatar.svg");
+    if (string.IsNullOrWhiteSpace(profileImage))
+    {
+        profileImage = fallbackImage;
+    }
+    else if (profileImage.StartsWith("~/", StringComparison.Ordinal))
+    {
+        profileImage = Url.Content(profileImage);
+    }
+
+    var editMode = ViewData["EditMode"] as bool? == true;
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = ViewData["ErrorMessage"] as string;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Home/MyProfile.css" asp-append-version="true" />
+}
+
+<section class="profile-page">
+    <div class="profile-page-overlay">
+        <div class="profile-page-container">
+            <a class="profile-back-link" href="/Customer/Index" aria-label="Quay lại trang chủ">
+                <span aria-hidden="true">&#8592;</span> Quay lại
+            </a>
+
+            <article class="profile-card">
+                <header class="profile-card-header">
+                    <img class="profile-avatar"
+                         src="@profileImage"
+                         data-fallback-src="@fallbackImage"
+                         alt="Ảnh đại diện của @(currentUser?.Name ?? Model.Name)">
+                    <h1>@Model.Name</h1>
+                    <span class="profile-role">Khách hàng</span>
+                </header>
+
+                @if (!string.IsNullOrWhiteSpace(successMessage))
+                {
+                    <div class="profile-notice profile-notice-success" role="status">@successMessage</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    <div class="profile-notice profile-notice-error" role="alert">@errorMessage</div>
+                }
+
+                <section class="profile-details" aria-labelledby="profile-details-title">
+                    <h2 id="profile-details-title">Thông tin cá nhân</h2>
+                    <form asp-controller="User" asp-action="UpdateProfile" method="post" id="profileForm">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="profile-validation-summary"></div>
+
+                        <div class="profile-fields-grid">
+                            <div class="profile-field">
+                                <label asp-for="PhoneNumber"></label>
+                                <input asp-for="PhoneNumber" readonly="@(editMode ? null : "readonly")" autocomplete="tel">
+                                <span asp-validation-for="PhoneNumber" class="profile-field-error"></span>
+                            </div>
+                            <div class="profile-field">
+                                <label asp-for="UserName"></label>
+                                <input asp-for="UserName" readonly="@(editMode ? null : "readonly")" autocomplete="username">
+                                <span asp-validation-for="UserName" class="profile-field-error"></span>
+                            </div>
+                            <div class="profile-field">
+                                <label asp-for="Name"></label>
+                                <input asp-for="Name" readonly="@(editMode ? null : "readonly")" autocomplete="name">
+                                <span asp-validation-for="Name" class="profile-field-error"></span>
+                            </div>
+                            <div class="profile-field">
+                                <label asp-for="Email"></label>
+                                <input asp-for="Email" readonly="@(editMode ? null : "readonly")" autocomplete="email">
+                                <span asp-validation-for="Email" class="profile-field-error"></span>
+                            </div>
+                            <div class="profile-field profile-password-display">
+                                <label>Mật khẩu</label>
+                                <span class="profile-password-mask" aria-label="Mật khẩu được ẩn">••••••••••</span>
+                            </div>
+                        </div>
+
+                        <div class="profile-actions">
+                            <button type="button" class="profile-primary-button" id="editProfileButton" hidden="@(editMode ? "hidden" : null)">
+                                Thay đổi thông tin
+                            </button>
+                            <div class="profile-edit-actions" id="profileEditActions" hidden="@(editMode ? null : "hidden")">
+                                <button type="submit" class="profile-primary-button">Lưu thay đổi</button>
+                                <button type="button" class="profile-secondary-button" id="cancelProfileEdit">Hủy</button>
+                            </div>
+                            <a asp-controller="User" asp-action="ChangePassword" class="profile-secondary-button profile-action-link">
+                                Đổi mật khẩu
+                            </a>
+                        </div>
+                    </form>
+                </section>
+            </article>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const editButton = document.getElementById('editProfileButton');
+        const editActions = document.getElementById('profileEditActions');
+        const profileInputs = document.querySelectorAll('#profileForm input:not([type="hidden"])');
+        const cancelEditButton = document.getElementById('cancelProfileEdit');
+        const avatar = document.querySelector('.profile-avatar');
+
+        if (editButton && editActions && cancelEditButton) {
+            editButton.addEventListener('click', function () {
+                profileInputs.forEach(function (input) {
+                    if (input instanceof HTMLInputElement && input.type !== 'hidden') {
+                        input.readOnly = false;
+                    }
+                });
+                editButton.hidden = true;
+                editActions.hidden = false;
+            });
+
+            cancelEditButton.addEventListener('click', function () {
+                window.location.reload();
+            });
+        }
+
+        if (avatar instanceof HTMLImageElement) {
+            avatar.addEventListener('error', function () {
+                const fallback = avatar.dataset.fallbackSrc;
+                if (fallback && avatar.src !== new URL(fallback, document.baseURI).href) {
+                    avatar.src = fallback;
+                }
+            });
+        }
+    });
+</script>

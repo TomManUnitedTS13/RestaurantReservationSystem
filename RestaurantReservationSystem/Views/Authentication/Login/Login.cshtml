@@ -1,5 +1,7 @@
-﻿@{
-    ViewData["Title"] = "Quên mật khẩu";
+﻿@model RestaurantReservationSystem.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Đăng nhập";
 }
 
 @section Styles {
@@ -11,34 +13,49 @@
 <div class="login-section">
     <div class="login-container">
         <div class="login-box">
-            <h1 class="login-title">QUÊN MẬT KHẨU</h1>
-
-            <p class="forgot-password-description">
-                Nhập số điện thoại đã đăng ký để yêu cầu đặt lại mật khẩu.
-            </p>
+            <h1 class="login-title">ĐĂNG NHẬP</h1>
 
             <form class="login-form"
                   asp-controller="Login"
-                  asp-action="ForgotPassword"
+                  asp-action="Index"
                   method="post"
                   novalidate>
                 @Html.AntiForgeryToken()
 
                 <div class="form-group">
-                    <label for="Phone" class="form-label">SỐ ĐIỆN THOẠI</label>
-                    <input id="Phone"
-                           name="Phone"
+                    <label asp-for="Phone" class="form-label">SỐ ĐIỆN THOẠI</label>
+                    <input asp-for="Phone"
                            type="tel"
                            class="form-control"
                            placeholder="Nhập số điện thoại của bạn"
                            required>
                 </div>
 
-                <button type="submit" class="login-button">TIẾP TỤC</button>
+                <div class="form-group">
+                    <label asp-for="Password" class="form-label">MẬT KHẨU</label>
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control"
+                           placeholder="Nhập mật khẩu của bạn"
+                           required>
+                </div>
+
+                <div class="form-options">
+                    <div class="remember-me">
+                        <input asp-for="RememberMe">
+                        <label asp-for="RememberMe">GHI NHỚ ĐĂNG NHẬP</label>
+                    </div>
+
+                    <a href="/Auth/Forgot-Password" class="forgot-password">
+                        QUÊN MẬT KHẨU?
+                    </a>
+                </div>
+
+                <button type="submit" class="login-button">ĐĂNG NHẬP</button>
             </form>
 
             <div class="signup-link">
-                <p><a href="/Login">Quay lại đăng nhập</a></p>
+                <p>Chưa có tài khoản? <a href="/Auth/Register">Đăng ký ngay</a></p>
             </div>
         </div>
     </div>
@@ -65,13 +82,11 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.querySelector('.login-form');
-        const phone = document.getElementById('Phone');
         const modal = document.getElementById('errorModal');
         const message = document.getElementById('errorModalMessage');
         const closeButton = document.getElementById('closeErrorModal');
 
         if (!(form instanceof HTMLFormElement) ||
-            !(phone instanceof HTMLInputElement) ||
             !(modal instanceof HTMLElement) ||
             !(message instanceof HTMLElement) ||
             !(closeButton instanceof HTMLButtonElement)) {
@@ -95,9 +110,28 @@
         }
 
         form.addEventListener('submit', function (event) {
-            if (!phone.value.trim()) {
+            const phone = form.querySelector('[name="Phone"]');
+            const password = form.querySelector('[name="Password"]');
+            const missingFields = [];
+
+            if (phone instanceof HTMLInputElement && !phone.value.trim()) {
+                missingFields.push('số điện thoại');
+            }
+
+            if (password instanceof HTMLInputElement && !password.value.trim()) {
+                missingFields.push('mật khẩu');
+            }
+
+            if (missingFields.length > 0) {
                 event.preventDefault();
-                showError('Vui lòng nhập số điện thoại');
+
+                let missingText = missingFields[0];
+
+                if (missingFields.length === 2) {
+                    missingText = missingFields.join(' và ');
+                }
+
+                showError('Vui lòng nhập ' + missingText);
             }
         });
 

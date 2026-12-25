@@ -1,0 +1,369 @@
+.profile-page {
+    min-height: 76vh;
+    padding: 48px 24px;
+    background: linear-gradient(rgba(32, 38, 21, 0.38), rgba(32, 38, 21, 0.38)),
+        url('https://www.royalcaribbean.com/media-assets/pmc/content/dam/excalibur/digital-destinations/port-destinations/ports-of-call/florence-pisa-livorno-flr/stock-photo-the-leaning-tower-in-a-sunny-day-in-pisa-italy-745306897.jpg?w=1440') center/cover no-repeat;
+}
+
+.profile-page-overlay {
+    width: 100%;
+    min-height: 68vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.profile-page-container {
+    position: relative;
+    width: min(100%, 1020px);
+    padding-top: 40px;
+}
+
+.profile-back-link {
+    position: absolute;
+    top: 0;
+    left: 8px;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+.profile-back-link:hover {
+    color: #f0f0e9;
+    text-decoration: underline;
+}
+
+.profile-card {
+    width: 100%;
+    padding: 36px 64px 42px;
+    border: 6px solid #404924;
+    border-radius: 30px;
+    background: rgba(245, 245, 245, 0.96);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+}
+
+.profile-card-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.profile-avatar {
+    width: 82px;
+    height: 82px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+}
+
+.profile-card-header h1 {
+    margin: 10px 0 8px;
+    color: #171914;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.profile-role {
+    padding: 7px 20px;
+    border-radius: 20px;
+    background: #404924;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.profile-details {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 3px solid #404924;
+}
+
+.profile-details h2 {
+    margin: 0 0 16px;
+    color: #25291c;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+}
+
+.profile-fields-grid,
+.password-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 42px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-bottom: 14px;
+}
+
+.profile-field label {
+    margin-bottom: 5px;
+    color: #414438;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-field input {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #c8c9c1;
+    border-radius: 7px;
+    background: #fff;
+    color: #222;
+    font: inherit;
+}
+
+.profile-field input[readonly] {
+    border-color: transparent;
+    border-bottom: 2px solid #555d38;
+    border-radius: 0;
+    background: transparent;
+    padding-left: 0;
+}
+
+.profile-field input:focus {
+    outline: 2px solid rgba(64, 73, 36, 0.3);
+    border-color: #404924;
+}
+
+.profile-password-mask {
+    min-height: 42px;
+    padding: 8px 0;
+    border-bottom: 2px solid #555d38;
+    color: #222;
+    letter-spacing: 3px;
+}
+
+.profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.profile-edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.profile-primary-button,
+.profile-secondary-button {
+    min-width: 190px;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 24px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.profile-primary-button {
+    background: #404924;
+    color: #fff;
+}
+
+.profile-primary-button:hover,
+.profile-primary-button:focus-visible {
+    background: #2d3918;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.profile-secondary-button {
+    border: 1px solid #404924;
+    background: transparent;
+    color: #404924;
+}
+
+.profile-secondary-button:hover,
+.profile-secondary-button:focus-visible {
+    background: #e6e8df;
+}
+
+.profile-edit-actions[hidden],
+#editProfileButton[hidden] {
+    display: none;
+}
+
+.profile-validation-summary,
+.profile-field-error {
+    color: #a12622;
+    font-size: 13px;
+}
+
+.profile-validation-summary:empty,
+.profile-field-error:empty {
+    display: none;
+}
+
+.profile-notice {
+    margin: 18px 0;
+    padding: 11px 14px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.profile-notice-success {
+    background: #e4efdf;
+    color: #28451f;
+}
+
+.profile-notice-error {
+    background: #f7e4e1;
+    color: #8d211d;
+}
+
+@media (max-width: 640px) {
+    .profile-page {
+        min-height: 70vh;
+        padding: 28px 14px;
+    }
+
+    .profile-page-overlay {
+        min-height: 64vh;
+    }
+
+    .profile-page-container {
+        padding-top: 38px;
+    }
+
+    .profile-card {
+        padding: 28px 22px 30px;
+        border-width: 4px;
+        border-radius: 22px;
+    }
+
+    .profile-fields-grid,
+    .password-fields-grid {
+        grid-template-columns: 1fr;
+        column-gap: 0;
+    }
+
+    .profile-actions,
+    .profile-edit-actions {
+        flex-direction: column;
+    }
+
+    .profile-primary-button,
+    .profile-secondary-button {
+        width: 100%;
+    }
+}
+
+.change-password-title {
+    margin: 0 0 24px;
+    color: #171914;
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-align: center;
+    text-transform: none;
+}
+
+.change-password-card {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 40px 32px;
+}
+
+.change-password-card .profile-avatar {
+    width: 72px;
+    height: 72px;
+}
+
+.change-password-card .profile-card-header h2 {
+    margin: 8px 0;
+    color: #171914;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.change-password-card .profile-details {
+    margin-top: 20px;
+    padding-top: 16px;
+}
+
+.change-password-form .profile-field {
+    margin-bottom: 10px;
+}
+
+.change-password-form .profile-field label {
+    margin-left: 10px;
+    font-size: 13px;
+}
+
+.change-password-form .profile-field input {
+    min-height: 38px;
+    padding: 7px 11px;
+    border: 1px solid #888;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 14px;
+}
+
+.password-requirements {
+    margin-top: 8px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #404924;
+    color: #fff;
+    font-size: 13px;
+}
+
+.password-requirements ul {
+    margin: 5px 0 0;
+    padding-left: 20px;
+}
+
+.password-requirements li + li {
+    margin-top: 3px;
+}
+
+.change-password-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.change-password-actions .profile-primary-button,
+.change-password-actions .profile-secondary-button {
+    width: min(100%, 240px);
+    min-height: 40px;
+    padding: 9px 18px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.profile-action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 640px) {
+    .change-password-card {
+        padding: 24px 20px 28px;
+    }
+
+    .change-password-title {
+        margin-bottom: 18px;
+    }
+}

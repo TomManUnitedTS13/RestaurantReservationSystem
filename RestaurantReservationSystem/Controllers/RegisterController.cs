@@ -23,13 +23,15 @@ namespace RestaurantReservationSystem.Controllers
 
         [AllowAnonymous]
         [HttpGet]
+        [Route("Auth/Register")]
         public IActionResult Index()
         {
-            return View("~/Views/Register/Register.cshtml");
+            return View("~/Views/Authentication/Register/Register.cshtml");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Route("Auth/Register")]
         public async Task<IActionResult> Index(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
@@ -42,14 +44,14 @@ namespace RestaurantReservationSystem.Controllers
                     .Where(message => !string.IsNullOrWhiteSpace(message))
                     .Distinct());
 
-                return View("~/Views/Register/Register.cshtml", model);
+                return View("~/Views/Authentication/Register/Register.cshtml", model);
             }
             var phone = model.Phone.Trim();
             var phoneExists = await _userManager.Users.AnyAsync(u => u.PhoneNumber == phone);
             if (phoneExists)
             {
                 ViewData["ErrorMessage"] = "Số điện thoại này đã được đăng ký.";
-                return View("~/Views/Register/Register.cshtml", model);
+                return View("~/Views/Authentication/Register/Register.cshtml", model);
             }
             var imagePath = "/images/default-avatar.svg";
 
@@ -67,7 +69,7 @@ namespace RestaurantReservationSystem.Controllers
                     ViewData["ErrorMessage"] =
                         "Ảnh phải có định dạng JPG, PNG hoặc WEBP và không quá 2 MB.";
 
-                    return View("~/Views/Register/Register.cshtml", model);
+                    return View("~/Views/Authentication/Register/Register.cshtml", model);
                 }
 
                 var folder = Path.Combine(
@@ -106,7 +108,7 @@ namespace RestaurantReservationSystem.Controllers
                 {
                     ViewData["ErrorMessage"] += error.Description + "<br/>";
                 }
-                return View("~/Views/Register/Register.cshtml", model);
+                return View("~/Views/Authentication/Register/Register.cshtml", model);
             }
 
             var roleResult = await _userManager.AddToRoleAsync(user, "Customer");
@@ -121,7 +123,7 @@ namespace RestaurantReservationSystem.Controllers
                     ViewData["ErrorMessage"] += error.Description + "<br/>";
                 }
 
-                return View("~/Views/Register/Register.cshtml", model);
+                return View("~/Views/Authentication/Register/Register.cshtml", model);
             }
 
             return RedirectToAction("Index", "Login");

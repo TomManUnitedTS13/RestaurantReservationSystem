@@ -29,3 +29,52 @@ html {
 .container-fluid{
     padding: 0;
 }
+
+.password-visibility-wrapper {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.password-visibility-wrapper > input {
+    width: 100%;
+    padding-right: 44px;
+}
+
+.password-visibility-toggle {
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #404924;
+    cursor: pointer;
+}
+
+.password-visibility-toggle:hover {
+    background: rgba(64, 73, 36, 0.1);
+}
+
+.password-visibility-toggle:focus-visible {
+    outline: 2px solid #404924;
+    outline-offset: 2px;
+}
+
+.password-visibility-toggle svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}

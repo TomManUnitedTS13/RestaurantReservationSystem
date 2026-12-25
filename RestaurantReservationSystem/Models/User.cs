@@ -10,7 +10,7 @@ namespace RestaurantReservationSystem.Models
         public string Name { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public string Image { get; set; } = string.Empty;
-        public bool IsActive { get; set; } 
+        public bool IsActive { get; set; } = true;
 
         public ICollection<Order> Orders { get; set; } = new List<Order>();
         public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
